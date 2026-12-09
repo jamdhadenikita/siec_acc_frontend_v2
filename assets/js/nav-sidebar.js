@@ -45,7 +45,7 @@
   var AUTH_STORAGE_KEY = "adminAuth";
 
   // ---- API config ----
-  var API_BASE_URL = "http://localhost:9091";
+  var API_BASE_URL = "http://localhost:9093";
   var LOGIN_URL = API_BASE_URL + "/api/admin/auth/login";
   var LOGOUT_URL = API_BASE_URL + "/api/admin/auth/logout";
 
@@ -449,6 +449,14 @@
     '          <span class="sidebar-nav-icon"><i class="fa-solid fa-timeline"></i></span>',
     '          <span class="sidebar-nav-label">Activities Log</span>',
     '          <span class="sidebar-tooltip">Activities Log</span>',
+    '        </a>',
+    '      </li>',
+
+    '      <li class="sidebar-nav-item">',
+    '        <a href="/crm/crm-reports.html" class="sidebar-nav-link" data-page="crm-reports">',
+    '          <span class="sidebar-nav-icon"><i class="fa-solid fa-timeline"></i></span>',
+    '          <span class="sidebar-nav-label">CRM Reports</span>',
+    '          <span class="sidebar-tooltip">CRM Reports</span>',
     '        </a>',
     '      </li>',
 
@@ -888,8 +896,9 @@
       nav: [
         { items: [["dashboard", "Dashboard", "chart-pie"]] },
         { heading: "Leads", items: [["lead-registration", "Lead Registration", "user-plus"], ["contacted-leads", "Contacted Leads", "phone"]] },
-        { heading: "Deals", items: [["deals", "Deals", "briefcase"], ["closed-won", "Closed Won", "trophy"]] },
-        { heading: "History", items: [["activities-log", "Activities Log", "timeline"]] }
+        { heading: "Deals", items: [["deals", "Deals", "briefcase"], ["closed-won", "Closed Won", "trophy"]] },       
+        { heading: "History", items: [["activities-log", "Activities Log", "timeline"]] },
+        { heading: "Reports", items: [["reports", "Reports", "chart-line", "/crm/crm-reports.html"]] }
       ]
     },
     // HRMS is your existing separate app: the chip just opens it. Add a `nav` array
@@ -948,7 +957,7 @@
       if (i > 0) h += '<li class="sidebar-nav-divider" role="separator"></li>';
       if (g.heading) h += '<li class="sidebar-nav-heading"><span>' + g.heading + "</span></li>";
       g.items.forEach(function (it) {
-        h += '<li class="sidebar-nav-item"><a href="' + app.base + it[0] + '" class="sidebar-nav-link" data-page="' + app.id + "-" + it[0] + '">' +
+        h += '<li class="sidebar-nav-item"><a href="' + (it[3] || app.base + it[0]) + '" class="sidebar-nav-link" data-page="' + app.id + "-" + it[0] + '">' +
           '<span class="sidebar-nav-icon"><i class="fa-solid fa-' + it[2] + '"></i></span>' +
           '<span class="sidebar-nav-label">' + it[1] + '</span><span class="sidebar-tooltip">' + it[1] + "</span></a></li>";
       });

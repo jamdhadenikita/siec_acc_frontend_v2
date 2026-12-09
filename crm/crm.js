@@ -29,7 +29,8 @@ function authToken() {
 }
 
 async function api(method, url, body, formData) {
-  var opt = { method: method, headers: {} };
+  // var opt = { method: method, headers: {} };
+  var opt = { method: method, headers: {}, credentials: 'include' };
   var tok = authToken();
   if (tok) opt.headers['Authorization'] = 'Bearer ' + tok;
   if (formData) opt.body = formData;
@@ -272,7 +273,7 @@ function syncCrmSidebar(mod) {
 function switchModuleTab(mod) {
   currentMod = mod;
   syncCrmSidebar(mod);
-  document.querySelectorAll('.module-tab-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.module === mod); });
+  document.querySelectorAll('.module-tab-btn[data-module]').forEach(function (b) { b.classList.toggle('active', b.dataset.module === mod); });
   document.querySelectorAll('.module-tab-panel').forEach(function (p) { p.classList.toggle('hidden', p.dataset.module !== mod); });
   renderPMModule(mod, true);
 }
@@ -714,6 +715,7 @@ async function loadDB() {
     if (my !== seq.db) return;
     dbData = { summary: r[0], pending: r[1].map(adaptLead), trend: r[2] || [] };
     drawDB();
+     if (window.CRMInsights) CRMInsights.load();
   } catch (e) {
     if (my !== seq.db) return;
     setHtml('dbStats', '<div class="col-span-5 text-center text-sm text-red-600 py-6" style="grid-column:1/-1">' + esc(e.message) + ' <button class="inline-filter-reset ml-2" onclick="renderDB()">Retry</button></div>');
@@ -790,9 +792,22 @@ function openDay(key) {
 // =============================================================
 loadStaff();
 document.querySelectorAll('.sidebar-nav-link[data-page^="crm-"]').forEach(function (a) {
-  a.addEventListener('click', function (e) { e.preventDefault(); switchModuleTab(CRM_TABS[a.dataset.page.slice(4)]); });
+  a.addEventListener('click', function (e) {
+    var m = CRM_TABS[a.dataset.page.slice(4)];
+    if (!m) return;               // Reports jaise alag pages ko normal link ki tarah chalne do
+    e.preventDefault(); switchModuleTab(m);
+  });
 });
 (function () {
   var t = new URLSearchParams(location.search).get('tab'); t = CRM_TABS[t] || t;
   switchModuleTab(['db', 'lr', 'cl', 'dl', 'cw', 'al'].indexOf(t) !== -1 ? t : 'db');
 })();
+
+////new/////
+document.querySelectorAll('.sidebar-nav-link[data-page^="crm-"]').forEach(function (a) {
+  a.addEventListener('click', function (e) {
+    var m = CRM_TABS[a.dataset.page.slice(4)];
+    if (!m) return;               
+    e.preventDefault(); switchModuleTab(m);
+  });
+});
