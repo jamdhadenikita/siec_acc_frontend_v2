@@ -48,6 +48,23 @@ async function loadPL() {
   var my = nextSeq('pl'), st = pmPageState.pl;
   busy('plPanel', true);
   try {
+    if (plTab === 'next') {
+      // calendar wala hi endpoint: registered + contacted dono ke pending follow-ups
+      var list = ((await api('GET', CRM_API + '/leads/pending-followups')) || []).map(adaptLead);
+      if (my !== seq.pl) return;
+      var q = $v('pl-search').trim().toLowerCase(), src = $v('pl-source');
+      list = list.filter(function (l) {
+        if (!l.nextFollowup) return false;
+        if (src && src !== 'all' && l.source !== src) return false;
+        if (q && [l.name, l.email, l.company, l.mobile, l.number].join(' ').toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      }).sort(function (a, b) { return a.nextFollowup < b.nextFollowup ? -1 : a.nextFollowup > b.nextFollowup ? 1 : 0; });
+      var pages = Math.max(1, Math.ceil(list.length / st.pageSize));
+      if (st.page > pages) st.page = pages;
+      plCache = { items: list.slice((st.page - 1) * st.pageSize, st.page * st.pageSize), total: list.length };
+      renderPL();
+      return;
+    }
     var data = await api('GET', CRM_API + '/leads?' + qs({ stage: plStageParam(), source: $v('pl-source'), q: $v('pl-search').trim(), page: st.page - 1, size: st.pageSize }));
     if (my !== seq.pl) return;
     if (!data.items.length && data.totalItems > 0 && st.page > 1) { st.page = data.totalPages; return loadPL(); }
@@ -90,7 +107,7 @@ function renderPL() {
       '<td class="px-4 py-3 ' + (od ? 'text-red-600 font-semibold' : isToday ? 'text-primary font-bold' : 'text-gray-600') + '">' + fmtDate(l.nextFollowup) + (isToday ? ' <span class="db-badge now" style="width:8px;height:8px;display:inline-block"></span>' : '') + (od ? '<div class="text-[11px]">Overdue</div>' : '') + '</td>' +
       '<td class="px-4 py-3">' + plActs(l) + '</td></tr>';
   }).join('') : '<tr><td colspan="10" class="text-center py-10 text-gray-400 text-sm">' +
-    (plTab === 'lost' ? 'No lost leads yet.' : plTab === 'next' ? 'No contacted leads with follow-ups yet.' : 'No leads found. Try adjusting your filters.') + '</td></tr>';
+    (plTab === 'lost' ? 'No lost leads yet.' : plTab === 'next' ? 'No pending follow-ups.' : 'No leads found. Try adjusting your filters.') + '</td></tr>';
 
   var cols = ['<input type="checkbox" style="accent-color:#0f766e" ' + (allOn ? 'checked' : '') + ' onchange="togglePLAll(this.checked)">',
     'Name', 'Company', 'Email', 'Phone', 'Stage', 'Temp', 'Priority', 'Follow-up', 'Actions'];
