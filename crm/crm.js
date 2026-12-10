@@ -1,6 +1,6 @@
 // =============================================================
 // CRM MODULE — SIEC (Aquilon ERP)  ·  API-connected version
-// Dashboard · Lead Registration · Contacted Leads · Deals · Closed Won · Activities Log
+// Dashboard · Executive Report · Lead Registration · Contacted Leads · Deals · Closed Won · Activities Log
 // Set window.CRM_API_BASE in crm.html before loading this file.
 // =============================================================
 
@@ -240,12 +240,13 @@ function findDeal(id) { return dealIndex[id]; }
 // =============================================================
 // LOADING / TAB SWITCHING
 // =============================================================
-var pmPageState = { lr: { page: 1, pageSize: 10 }, cl: { page: 1, pageSize: 10 }, dl: { page: 1, pageSize: 10 }, cw: { page: 1, pageSize: 10 }, al: { page: 1, pageSize: 10 } };
+var pmPageState = { lr: { page: 1, pageSize: 10 }, cl: { page: 1, pageSize: 10 }, dl: { page: 1, pageSize: 10 }, cw: { page: 1, pageSize: 10 }, al: { page: 1, pageSize: 10 }, er: { page: 1, pageSize: 10 } };
 var currentMod = 'db', seq = {}, timers = {};
 function nextSeq(m) { seq[m] = (seq[m] || 0) + 1; return seq[m]; }
 var LOADERS = {
   db: function () { return loadDB(); }, lr: function () { return loadLeads('lr'); }, cl: function () { return loadLeads('cl'); },
-  dl: function () { return loadDeals('dl'); }, cw: function () { return loadDeals('cw'); }, al: function () { return loadAL(); }
+  dl: function () { return loadDeals('dl'); }, cw: function () { return loadDeals('cw'); }, al: function () { return loadAL(); },
+  er: function () { return window.CRMInsights ? CRMInsights.load() : null; }
 };
 function schedule(mod, delay) { clearTimeout(timers[mod]); timers[mod] = setTimeout(function () { LOADERS[mod](); }, delay); }
 function renderPMModule(m, keep) { if (m === 'db') schedule('db', 0); else { if (!keep) pmPageState[m].page = 1; schedule(m, keep ? 0 : 250); } }
@@ -259,7 +260,7 @@ function renderCW(keep) { renderPMModule('cw', keep); }
 function renderAL(keep) { renderPMModule('al', keep); }
 function renderDB() { renderPMModule('db', true); }
 
-var CRM_TABS = { 'dashboard': 'db', 'lead-registration': 'lr', 'contacted-leads': 'cl', 'deals': 'dl', 'closed-won': 'cw', 'activities-log': 'al' };
+var CRM_TABS = { 'dashboard': 'db', 'executive-report': 'er', 'lead-registration': 'lr', 'contacted-leads': 'cl', 'deals': 'dl', 'closed-won': 'cw', 'activities-log': 'al' };
 function crmTabName(mod) { return Object.keys(CRM_TABS).find(function (k) { return CRM_TABS[k] === mod; }); }
 function syncCrmSidebar(mod) {
   var name = crmTabName(mod);
@@ -715,7 +716,6 @@ async function loadDB() {
     if (my !== seq.db) return;
     dbData = { summary: r[0], pending: r[1].map(adaptLead), trend: r[2] || [] };
     drawDB();
-     if (window.CRMInsights) CRMInsights.load();
   } catch (e) {
     if (my !== seq.db) return;
     setHtml('dbStats', '<div class="col-span-5 text-center text-sm text-red-600 py-6" style="grid-column:1/-1">' + esc(e.message) + ' <button class="inline-filter-reset ml-2" onclick="renderDB()">Retry</button></div>');
@@ -800,14 +800,5 @@ document.querySelectorAll('.sidebar-nav-link[data-page^="crm-"]').forEach(functi
 });
 (function () {
   var t = new URLSearchParams(location.search).get('tab'); t = CRM_TABS[t] || t;
-  switchModuleTab(['db', 'lr', 'cl', 'dl', 'cw', 'al'].indexOf(t) !== -1 ? t : 'db');
+  switchModuleTab(['db', 'er', 'lr', 'cl', 'dl', 'cw', 'al'].indexOf(t) !== -1 ? t : 'db');
 })();
-
-////new/////
-document.querySelectorAll('.sidebar-nav-link[data-page^="crm-"]').forEach(function (a) {
-  a.addEventListener('click', function (e) {
-    var m = CRM_TABS[a.dataset.page.slice(4)];
-    if (!m) return;               
-    e.preventDefault(); switchModuleTab(m);
-  });
-});

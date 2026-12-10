@@ -894,7 +894,8 @@
       id: "crm", label: "CRM", icon: "handshake", color: "#0f766e", dark: "#0d6b60", soft: "#ccfbf1",
       home: "/crm/crm.html?tab=dashboard", base: "/crm/crm.html?tab=",
       nav: [
-        { items: [["dashboard", "Dashboard", "chart-pie"]] },
+        { items: [["dashboard", "Dashboard", "chart-pie"],
+           ["executive-report", "Executive Report", "chart-column"]] },
         { heading: "Leads", items: [["lead-registration", "Lead Registration", "user-plus"], ["contacted-leads", "Contacted Leads", "phone"]] },
         { heading: "Deals", items: [["deals", "Deals", "briefcase"], ["closed-won", "Closed Won", "trophy"]] },       
         { heading: "History", items: [["activities-log", "Activities Log", "timeline"]] },

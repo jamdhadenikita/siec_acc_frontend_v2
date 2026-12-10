@@ -345,8 +345,12 @@ function startBulkUpload() {
       try { buResult = JSON.parse(xhr.responseText); } catch (e) { return buFail('Upload finished but the response could not be read.'); }
       drawBU();
       if (buResult.totalUploaded > 0) { showToast(buResult.totalUploaded + ' lead(s) uploaded successfully', 'success'); refreshAll(); }
-    } else if (xhr.status === 401 || xhr.status === 403) buFail('You do not have permission for this action.');
-    else buFail('Upload failed. Please check the file and try again.');
+    } else {
+      var serverMsg = '';
+      try { serverMsg = JSON.parse(xhr.responseText).message || ''; } catch (e) { /* not JSON */ }
+      if (xhr.status === 401 || xhr.status === 403) buFail('You do not have permission for this action.');
+      else buFail(serverMsg || 'Upload failed. Please check the file and try again.');
+    }
   };
   xhr.onerror = function () { buBusy = false; buFail('Upload failed. Please check your connection and try again.'); };
   xhr.send(fd);

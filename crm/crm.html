@@ -115,15 +115,17 @@
             </div>
 
             <!-- ===== MODULE TABS ===== -->
-            <div class="module-tabs mb-4">
+            <!-- <div class="module-tabs mb-4">
               <button class="module-tab-btn active" data-module="db" onclick="switchModuleTab('db')"><i class="fa-solid fa-chart-pie text-[12px]"></i> Dashboard</button>
+               <button class="module-tab-btn" data-module="er" onclick="switchModuleTab('er')"><i class="fa-solid fa-chart-column text-[12px]"></i> Executive Report</button>
               <button class="module-tab-btn" data-module="lr" onclick="switchModuleTab('lr')"><i class="fa-solid fa-user-plus text-[12px]"></i> Lead Registration</button>
               <button class="module-tab-btn" data-module="cl" onclick="switchModuleTab('cl')"><i class="fa-solid fa-phone text-[12px]"></i> Contacted Leads</button>
               <button class="module-tab-btn" data-module="dl" onclick="switchModuleTab('dl')"><i class="fa-solid fa-briefcase text-[12px]"></i> Deals</button>
               <button class="module-tab-btn" data-module="cw" onclick="switchModuleTab('cw')"><i class="fa-solid fa-trophy text-[12px]"></i> Closed Won</button>
               <button class="module-tab-btn" data-module="al" onclick="switchModuleTab('al')"><i class="fa-solid fa-timeline text-[12px]"></i> Activities Log</button>
               <a href="/crm/crm-reports.html" class="module-tab-btn"><i class="fa-solid fa-chart-line text-[12px]"></i> Reports</a>
-            </div>
+
+            </div> -->
 
             <!-- ===== MODULE: Dashboard ===== -->
             <section class="module-tab-panel" data-module="db">
@@ -131,8 +133,9 @@
                 <div><h2 class="module-title">Dashboard</h2><p class="module-subtitle">Today's follow-ups, your calendar and lead numbers in one place.</p></div>
                 <button onclick="openAddLead()" class="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-dark text-white text-[11px] font-semibold px-3 py-2 rounded-lg transition shadow-sm"><i class="fa-solid fa-plus text-[11px]"></i> Add Lead</button>
               </div>
-              <div id="dashInsights" class="mb-4"></div>
+              
               <div class="db-stats" id="dbStats"></div>
+              <div class="flex items-center gap-2 mb-3 text-[12px] font-bold uppercase tracking-wide text-primary"><i class="fa-solid fa-calendar-days"></i> Follow-up calendar</div>
               <div class="db-cal">
                 <div class="db-cal-left">
                   <div id="dbMonthBig"></div>
@@ -149,10 +152,10 @@
               </div>
 
               <div class="panel-card mt-4" id="plSection">
-    <div class="panel-card-head">
-      <div class="panel-card-title">Lead Pipeline <span class="panel-count-chip" id="plCount">0</span></div>
-      <div class="flex gap-2 flex-wrap items-center" id="plBulk"></div>
-    </div>
+              <div class="panel-card-head">
+                <div class="panel-card-title">Lead Pipeline <span class="panel-count-chip" id="plCount">0</span></div>
+                <div class="flex gap-2 flex-wrap items-center" id="plBulk"></div>
+              </div>
     <div class="module-tabs px-5" id="plTabs">
       <button class="module-tab-btn active" data-pl="all" onclick="setPLTab('all')">All Leads</button>
       <button class="module-tab-btn" data-pl="next" onclick="setPLTab('next')">Next Follow-ups</button>
@@ -171,6 +174,14 @@
     </div>
     <div id="plPanel"></div>
   </div>
+            </section>
+
+            <section class="module-tab-panel hidden" data-module="er">
+              <div class="mb-3">
+                <h2 class="module-title">Executive Report</h2>
+                <p class="module-subtitle">Business overview, trends, funnel, staff performance and alerts.</p>
+              </div>
+              <div id="dashInsights" class="mb-4"></div>
             </section>
 
             <!-- ===== MODULE: Lead Registration ===== -->

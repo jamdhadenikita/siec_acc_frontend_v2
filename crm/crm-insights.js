@@ -7,7 +7,7 @@
 (function (w) {
   'use strict';
 
-  
+
   var period = 'THIS_FY', charts = {}, built = false, hidden = false;
   var PAL = ['#0f766e', '#14b8a6', '#f59e0b', '#0284c7', '#ef4444', '#8b5cf6', '#64748b'];
   var $ = function (id) { return document.getElementById(id); };
@@ -33,8 +33,7 @@
       + '<div class="grid lg:grid-cols-3 gap-3 mb-3"><div class="lg:col-span-2">' + panel('Leads and deals trend', ch('oiTrend', 300), '<span class="text-[11px] text-gray-400" id="oiTrendSub"></span>') + '</div>' + panel('Sales funnel', ch('oiFunnel', 300)) + '</div>'
       + '<div class="grid lg:grid-cols-3 gap-3 mb-3">' + panel('Leads by source', ch('oiSource', 250)) + panel('Leads by service', ch('oiService', 250)) + panel('Why we lose', ch('oiLost', 250)) + '</div>'
       + '<div class="grid lg:grid-cols-3 gap-3 mb-4"><div class="lg:col-span-2">' + panel('Staff performance', '<div id="oiStaff"></div>', '<a href="/crm/crm-reports.html?type=staff" class="text-[11px] font-semibold text-primary hover:underline">Full report →</a>') + '</div>'
-      + panel('Attention needed', '<div class="oi-body" id="oiAlerts"></div>') + '</div>'
-      + '<div class="flex items-center gap-2 mb-3 text-[12px] font-bold uppercase tracking-wide text-primary"><i class="fa-solid fa-calendar-days"></i> Follow-up calendar</div>';
+      + panel('Attention needed', '<div class="oi-body" id="oiAlerts"></div>') + '</div>';
     $('oiPeriod').addEventListener('change', function () { period = this.value; load(); });
     w.addEventListener('resize', function () { Object.keys(charts).forEach(function (k) { charts[k].resize(); }); });
     built = true;
@@ -43,9 +42,12 @@
   function box(id) { if (!charts[id]) { $(id).innerHTML = ''; charts[id] = echarts.init($(id)); } return charts[id]; }
   function msg(id, text, cls) { if (charts[id]) { charts[id].dispose(); delete charts[id]; } var e = $(id); if (e) e.innerHTML = '<div class="text-center text-sm ' + (cls || 'text-gray-400') + ' py-10">' + CRM.esc(text) + '</div>'; }
   function axisMoney(v) { var a = Math.abs(v), t = function (n) { return String(Math.round(n * 100) / 100); }; return a >= 1e7 ? '₹' + t(a / 1e7) + 'Cr' : a >= 1e5 ? '₹' + t(a / 1e5) + 'L' : a >= 1e3 ? '₹' + t(a / 1e3) + 'k' : '₹' + t(a); }
-  function run(fn, id) {
+    function run(fn, id) {
     return fn().catch(function (e) {
-      if (e.status === 403 || e.status === 401) { hidden = true; var h = $('dashInsights'); if (h) h.style.display = 'none'; }
+      if (e.status === 403 || e.status === 401) {
+        hidden = true; var h = $('dashInsights');
+        if (h) h.innerHTML = '<div class="panel-card py-12 text-center text-sm text-gray-500">Only the Owner or Admin can view the Executive Report.</div>';
+      }
       else msg(id, e.message, 'text-red-600');
     });
   }
